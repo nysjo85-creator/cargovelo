@@ -1,0 +1,61 @@
+"""Bouwt koers-gent-modes/index.html = bron/game.js (ongewijzigde kopie) + haakjes + modes.js.
+Nieuwe versie van de basis? Kopieer koers-gent/bron/* naar bron/ en koers-gent/index.html naar basis.html, en draai dit opnieuw."""
+import os,shutil,subprocess,sys,tempfile
+H=os.path.dirname(os.path.abspath(__file__));s=open(H+'/bron/game.js',encoding='utf8').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
+# afgesloten straten
+r("function blocked(x,z){const n=scan(x,z);","function blocked(x,z){const n=scan(x,z);if(n.ge&&n.ge.shut&&n.gs>11.5&&n.gs<n.ge.len-11.5)return true;")
+r("INC[u].forEach(([e,d])=>{const v=d>0?e.b:e.a;","INC[u].forEach(([e,d])=>{if(e.shut)return;const v=d>0?e.b:e.a;")
+r("const viaE=(e,d)=>DEST&&","const viaE=(e,d)=>e.shut?1e9:DEST&&")
+r("let x=exits(e,d);if(tram){","let x=exits(e,d).filter(q=>!q.e.shut);if(!x.length)break;if(tram){")
+r("opt=EDGES.filter(e=>{","opt=EDGES.filter(e=>{if(e.shut)return false;")
+r("own=Math.random()<.6&&","own=!ahead.e.shut&&Math.random()<.6&&")
+r("function fill(e){const l=e.ents=[],D=1;","function fill(e){const l=e.ents=[],D=1;if(e.shut){modeFill(e,l);return}modeAmb(e,l);if(JOB&&JOB.wide)modeVans(e,l);")
+r("SL=e.c===1&&!e.t&&","SL=!(JOB&&JOB.wide)&&e.c===1&&!e.t&&")
+# ziekenwagens
+r("busy=(s,m)=>TR.some(t=>Math.abs(t-s)<m+4);","busy=(s,m)=>TR.some(t=>Math.abs(t-s)<m+4)||l.some(n=>n.es!==undefined&&Math.abs(n.es-s)<m+4);if(TR.length&&l.some(n=>n.es!==undefined&&Math.abs(n.es-TR[0])<9))TR.pop();")
+r("pick(['car','car','van','van','courier']);const q=dpos(e,d,s)","pick(['car','car','van','van','courier']);const q=dpos(e,d,s),zh=nearZH(q.x,q.z,150)&&movers.filter(m=>m.br==='AMBULANCE').length<2&&Math.random()<.6;if(zh&&type!=='tram')type='van';const _=0")
+r("(VI=pick(VANS)).clone()","(VI=zh?AMB:pick(VANS)).clone()")
+r("type==='van'?5:6,lat","type==='van'?(zh?7:5):6,lat")
+r("crash(n.br?pick(","crash(n.br==='AMBULANCE'?'ZIEKENWAGEN! Ge zijt al ter plaatse.':n.br?pick(")
+# start en stop
+r("movers.forEach(m=>world.remove(m.mesh));movers=[];ents=[]}","movers.forEach(m=>world.remove(m.mesh));movers=[];ents=[];modeClear()}")
+r("if(JOB&&!GPSON)bigMap(true)}","if(JOB&&(!GPSON||JOB.brief))bigMap(true)}")
+r("if(o){stops=stops||o.mk();","if(o){stops=stops||o.mk();modePre(stops);")
+r("extra:Math.round(len/60)}}","extra:Math.round(len/60)};modeInit()}")
+r("big(JOB?(o.cargo==='soup'","modeStart();big(JOB?JOB.intro||(o.cargo==='soup'")
+r("function endScreen(){if(!JOB){showTitle();return}","function endScreen(){if(!JOB){showTitle();return}if(JOB.mode){modeEnd();return}")
+r("{P.t=0;finish('late')}","{P.t=0;finish(JOB.out||'late')}")
+r("big('GELEVERD!',G,2)","big(JOB&&JOB.winT||'GELEVERD!',G,2)")
+r("big(type==='late'?","big(FMSG[type]?FMSG[type]:type==='late'?")
+# rijden
+r("{if(state==='play'&&!P.end)P.jb=.16}","{if(modeNoJump())return;if(state==='play'&&!P.end)P.jb=.16}")
+r("if(P.y<=0&&P.jb>0&&","if(P.y<=0&&P.jb>0&&!(JOB&&JOB.wide)&&")
+r("top*=1-.2*Math.abs(dir)","if(JOB&&JOB.wide)top*=.84;top*=1-.2*Math.abs(dir)")
+r("if(P.y>0)om*=.35;","if(P.y>0)om*=.35;if(JOB&&JOB.wide)om*=.72;")
+r("if(JOB&&JOB.cargo==='soup')P.press+=9;","if(JOB&&JOB.cargo==='soup')P.press+=9;modeBump();")
+r("if(JOB&&!P.end){const hit=","if(JOB&&!P.end&&modeTick(dt,bx,bz)&&!P.end){const hit=")
+r("traffic(dt,{x:bx,z:bz,th:P.th});","traffic(dt,{x:bx,z:bz,th:P.th});modeEnts();")
+r("Math.abs(r)>hr+(n.type==='cube'?.45:.2)","Math.abs(r)>hr+(n.type==='cube'?.45:.2)+(JOB&&JOB.wide&&!LOW[n.type]?JOB.wide:0)")
+r("bak:'BAK BIER! Zonde.'","bak:'BAK BIER! Zonde.',doos:'PAKJE! Dat was breekbaar.'")
+r("const k=JOB&&JOB.cargo;if(k==='soup'){P.press+=","modeCrash(soft);const k=JOB&&JOB.cargo;if(k==='soup'){P.press+=")
+r("if(LOW[n.type]&&!TIPS.jump){","if(LOW[n.type]&&!TIPS.jump&&!(JOB&&JOB.wide)){")
+# scherm
+r("function cargoHud(){const c=$('cargo'),k=JOB&&JOB.cargo;","function cargoHud(){const c=$('cargo'),k=JOB&&JOB.cargo;if(JOB&&JOB.hud){c.innerHTML=JOB.hud();return}")
+r("JOB.todo.map(q=>q.e.n||q.n)","JOB.todo.map(q=>q.cp?q.n:q.e.n||q.n)")
+r("${JOB.todo.length>1?JOB.todo.length+' stops","${JOB.plan?JOB.plan:JOB.todo.length>1?JOB.todo.length+' stops")
+r("Zoek uw eigen route. De klok start als ge vertrekt.</p>`","${JOB.brief||'Zoek uw eigen route. De klok start als ge vertrekt.'}</p>`")
+r("paintCity(c,1);","paintCity(c,1);modeShut(c,8);")
+r("mx.drawImage(BASE,X0,Z0);","mx.drawImage(BASE,X0,Z0);modeShut(mx,8);")
+r("mx.setTransform(1,0,0,1,150-Math.sin(h.th)*128","modeDot(mx,7);mx.setTransform(1,0,0,1,150-Math.sin(h.th)*128")
+r("${Object.entries(ORD).map(","${Object.entries(ORD).filter(q=>!q[1].mode).map(")
+r("ontdek de stad.</button></div></div>","ontdek de stad.</button></div></div>${modeGrid()}")
+m=open(H+'/modes.js',encoding='utf8').read()
+r("showTitle();requestAnimationFrame(frame);",m+"showTitle();requestAnimationFrame(frame);")
+with tempfile.TemporaryDirectory() as d:
+    open(d+'/game.js','w',encoding='utf8').write(s)
+    for f in('asm.py','map.json'):shutil.copy(H+'/bron/'+f,d)
+    subprocess.check_call([sys.executable,'asm.py',H+'/basis.html',H+'/index.html'],cwd=d)
+print('ok',os.path.getsize(H+'/index.html'))
