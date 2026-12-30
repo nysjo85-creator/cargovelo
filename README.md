@@ -9,6 +9,7 @@ A prototype for the Cargo Velo team. **Not the official website.** It is hidden 
 | **v2** | The prototype: 16 pages positioned on *ontzorgen* (home, Haast, medical samples, DNA/biotech, sensitive deliveries, vaste rondes, logistics partners, webshops, the three-city network with a page per city, customers, sustainability, about, request form) | `/v2/` |
 | **Strategy** | Positioning, 18-month growth plan, query coverage (internal) | `/v2/strategie/` |
 | **Game** | *Koers door Gent*, first-person cargo bike game (one file: `game/index.html`; `?demo` rides by itself) | `/game/` |
+| **Game, open city** | Free-roaming version on the real, compressed Ghent street map (`game/open/index.html`; map data © OpenStreetMap contributors, ODbL) | `/game/open/` |
 
 A small switch in the bottom-left corner of every page moves between v1 and v2.
 
